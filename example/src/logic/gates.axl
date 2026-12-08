@@ -12,4 +12,9 @@ fn add "xor_gate" {
     }
 }
 #AND gate, outputs 1 when /1\ and /2\ are the same
-fn add "AND_gate"
+fn add "AND_gate" {
+    if /1\ == /2\ {
+        1 = /out-1\
+    } else {
+        0 = /out-1\
+}
