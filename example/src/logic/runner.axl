@@ -1,0 +1,12 @@
+# examples/example-project/src/logic/runner.axl
+
+# Reactive link: automatically updates whenever "gate_out" in gates.axl changes
+"live_mirror" = &"gate_out"&
+
+fn add "run_demo" {
+    fn pull "xor_gate" {
+        /1\ = "bit_a"
+        /2\ = "bit_b"
+        /out-1\ = "gate_out"
+    }
+}
