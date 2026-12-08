@@ -1,0 +1,4 @@
+# Mount sibling leaf files into the shared "Logic" directory namespace
+import "gates" : [logic/gates.axl]
+import "runner" : [logic/runner.axl]
+#put functions, any `pull`s and stuff like that here
