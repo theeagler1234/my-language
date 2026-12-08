@@ -55,20 +55,9 @@ Compile [src] Module-by-Module: Validates directory-scoped variables, enforces s
 
 Emit .ref Output: Serializes hooks: from main.axl into a binary .ref artifact for downstream projects.
 
-# Syntax & Delimiter Reference
-Delimiter,Role,Example
-# ...,Comment,# 1-bit half adder
-"""...""",Identifier,"""current_val"", ""half_adder"""
-_..._,String literal,"_OK_, __ (empty string)"
-"&""...""&",Reactive link,"""display"" = &""current_val""&"
-[...],Target path,"[gates/module.axl], [math_core.ref]"
-/N\,Input pin,"/1\, /2\"
-/out-N\,Output pin,"/out-1\, /out-2\"
-/err\,Error pin,"/err\ = ""error_msg"""
--flag,Hook modifier,"-export, -expose"
-
 # Example: Pure Logic-Gate Addition
 Defining a Half-Adder & Full-Adder (`gates/adders.axl`)
+```
 "ha_s1" = 0
 "ha_c1" = 0
 "ha_c2" = 0
@@ -86,6 +75,7 @@ fn add "half_adder" {
         0 = /out-2\
     }
 }
+```
 
 # Chaining Half-Adders into a Full-Adder via `fn pull`
 ```
