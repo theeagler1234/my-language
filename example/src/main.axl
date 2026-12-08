@@ -1,0 +1,8 @@
+# Mounted project modules
+import "Logic" : [logic/module.axl]
+import "CLI" : [cli/module.axl]
+
+# Outbound hooks (uncomment to compile example-project.ref)
+hooks:
+  function -export "Logic.run_demo"
+  variable -export "Logic.result"
