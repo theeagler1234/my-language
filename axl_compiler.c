@@ -34,7 +34,7 @@ typedef enum {
     TOK_PATH,       // [path/to/file]
     TOK_IN_PIN,     // /1\  (pin_num = 1)
     TOK_OUT_PIN,    // /out-1\ (pin_num = 1)
-    TOK_ERR_PIN,    // /err\
+    TOK_ERR_PIN,    // /err pin (/err\\)
     TOK_FLAG,       // -export, -expose
     TOK_NUMBER,     // 0, 1, etc.
     TOK_COLON,      // :
@@ -1555,16 +1555,26 @@ static void generate_demo_projects(void) {
 }
 
 static int build_and_run_project(const char *bdy_path) {
-    Project proj = {0};
-    if (!parse_registry(bdy_path, &proj.reg)) return 1;
+    Project *proj = calloc(1, sizeof(*proj));
+    if (!proj) {
+        perror("Failed to allocate project");
+        return 1;
+    }
+    if (!parse_registry(bdy_path, &proj->reg)) {
+        free(proj);
+        return 1;
+    }
 
     printf("[BDY] Loaded \"%s\" v%s (src: %s, ref: %s)\n",
-           proj.reg.pname, proj.reg.pversion, proj.reg.src_dir, proj.reg.ref_dir);
+           proj->reg.pname, proj->reg.pversion, proj->reg.src_dir, proj->reg.ref_dir);
 
-    if (!compile_project(&proj)) return 1;
+    if (!compile_project(proj)) {
+        free(proj);
+        return 1;
+    }
 
-    for (int i = 0; i < proj.module_count; i++) {
-        Module *m = &proj.modules[i];
+    for (int i = 0; i < proj->module_count; i++) {
+        Module *m = &proj->modules[i];
         if (m->is_ref_module) continue;
         if (m->compiled_ok) {
             printf("[PASS] Module \"%s\" (%d vars, %d functions)\n",
@@ -1574,10 +1584,10 @@ static int build_and_run_project(const char *bdy_path) {
         }
     }
 
-    emit_ref_binary(&proj);
+    emit_ref_binary(proj);
 
-    for (int i = 0; i < proj.module_count; i++) {
-        Module *m = &proj.modules[i];
+    for (int i = 0; i < proj->module_count; i++) {
+        Module *m = &proj->modules[i];
         if (!m->compiled_ok || m->is_ref_module) continue;
         FunctionDef *entry = find_func(m, "run_demo");
         if (entry) {
@@ -1585,7 +1595,7 @@ static int build_and_run_project(const char *bdy_path) {
                    m->name, entry->name);
             Value in_pins[16] = {0}, out_pins[16] = {0};
             char halt_msg[MAX_STR] = {0};
-            if (execute_function(&proj, m, entry, in_pins, out_pins, halt_msg)) {
+            if (execute_function(proj, m, entry, in_pins, out_pins, halt_msg)) {
                 Variable *b0 = find_var(m, "out_bit0");
                 Variable *b1 = find_var(m, "out_bit1");
                 Variable *b2 = find_var(m, "out_bit2");
@@ -1596,6 +1606,7 @@ static int build_and_run_project(const char *bdy_path) {
             }
         }
     }
+    free(proj);
     return 0;
 }
 
