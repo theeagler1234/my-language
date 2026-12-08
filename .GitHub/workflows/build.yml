@@ -6,9 +6,15 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Release tag name (e.g. v0.1.0)'
+      publish_release:
+        description: 'Also publish to GitHub Releases?'
+        type: boolean
         required: true
+        default: false
+      tag:
+        description: 'Release tag (only used if publishing a release)'
+        type: string
+        required: false
         default: 'v0.1.0'
 
 permissions:
@@ -75,6 +81,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.publish_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
