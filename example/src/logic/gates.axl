@@ -1,0 +1,15 @@
+# Shared directory variables (accessible by sibling runner.axl)
+"bit_a" = 1
+"bit_b" = 0
+"gate_out" = 0
+
+# XOR gate: outputs 1 only when /1\ and /2\ differ
+fn add "xor_gate" {
+    if /1\ == /2\ {
+        0 = /out-1\
+    } else {
+        1 = /out-1\
+    }
+}
+#AND gate, outputs 1 when /1\ and /2\ are the same
+fn add "AND_gate"
